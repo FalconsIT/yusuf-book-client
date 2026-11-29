@@ -5,7 +5,7 @@ import { useToastStore } from '../store/useToastStore';
 // Create a dedicated Axios instance
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
-  timeout: 10000,
+  timeout: 120000,
   headers: {
     'Content-Type': 'application/json',
   },
