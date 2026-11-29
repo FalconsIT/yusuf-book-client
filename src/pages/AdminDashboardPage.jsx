@@ -6,7 +6,9 @@ import { useToastStore } from '../store/useToastStore';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
+pdfjsLib.GlobalWorkerOptions.workerSrc = import.meta.env.PROD
+  ? `${import.meta.env.BASE_URL}pdf.worker.min.mjs`
+  : pdfWorker;
 
 export default function AdminDashboardPage() {
   useDocumentTitle('Admin Control Center');

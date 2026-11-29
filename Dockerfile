@@ -1,6 +1,9 @@
 # Stage 1: Build the Vite React App
 FROM node:20-alpine AS builder
 
+ARG VITE_API_URL=https://apibook.falconsit.tech
+ENV VITE_API_URL=${VITE_API_URL}
+
 WORKDIR /app
 
 # Install dependencies strictly
@@ -10,6 +13,7 @@ RUN npm ci
 # Copy source code and build
 COPY . .
 RUN npm run build
+RUN cp node_modules/pdfjs-dist/build/pdf.worker.min.mjs dist/pdf.worker.min.mjs
 
 # Stage 2: Serve with Nginx
 FROM nginx:alpine

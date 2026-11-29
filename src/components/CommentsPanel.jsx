@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import axios from 'axios';
 import { Send, MessageSquare, CornerDownRight, BookOpen } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
+import { apiClient } from '../api/client';
 
-const COMMENTS_URL = 'http://localhost:3000/comments';
+const COMMENTS_URL = '/comments';
 const REACTIONS = ['👍', '❤️', '😂', '🔥', '👏', '💡'];
 
 function ReactionToolbar({ onSelect }) {
@@ -31,12 +31,12 @@ export function CommentsPanel({ bookId }) {
     setIsLoading(true);
     setError('');
     try {
-      const response = await axios.get(`${COMMENTS_URL}/book/${encodeURIComponent(bookId)}`);
-      setComments(response.data);
+      const response = await apiClient.get(`${COMMENTS_URL}/book/${encodeURIComponent(bookId)}`);
+      setComments(response);
     } catch (err) {
       console.error('Failed to load reader comments:', err);
       setComments([]);
-      setError(axios.isAxiosError(err) && !err.response
+      setError(!err.response
         ? 'The comments service is unavailable. Check that the backend is running, then retry.'
         : 'Comments could not be loaded. Please retry.');
     } finally {
@@ -54,7 +54,7 @@ export function CommentsPanel({ bookId }) {
     if (!text) return;
     setError('');
     try {
-      await axios.post(COMMENTS_URL, {
+      await apiClient.post(COMMENTS_URL, {
         bookId,
         text,
         userName: user?.name || 'Guest Reader',
