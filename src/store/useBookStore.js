@@ -5,6 +5,7 @@ export const useBookStore = create((set, get) => ({
   books: [],
   activeBookId: null,
   isLoading: false,
+  isLoadingBookDetails: false,
   error: null,
 
   fetchBooks: async () => {
@@ -36,6 +37,50 @@ export const useBookStore = create((set, get) => ({
   },
 
   setActiveBook: (id) => set({ activeBookId: id }),
+
+  fetchBookById: async (id) => {
+    if (!id) return null;
+
+    const existing = get().books.find((b) => b.id === id);
+    if (existing?.pages?.length) {
+      return existing;
+    }
+
+    set({ isLoadingBookDetails: true, error: null });
+    try {
+      const response = await apiClient.get(`/books/${id}`, {
+        timeout: 45000,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        withCredentials: true,
+      });
+
+      const formattedBook = {
+        ...response,
+        pages: Array.isArray(response?.pages) && typeof response.pages[0] === 'object'
+          ? response.pages.map((p) => p.content)
+          : response?.pages || [],
+      };
+
+      set((state) => ({
+        books: state.books.map((book) => (book.id === id ? { ...book, ...formattedBook } : book)),
+      }));
+
+      return formattedBook;
+    } catch (err) {
+      console.error('Failed to fetch book details from backend.', {
+        id,
+        status: err?.response?.status ?? null,
+        responseBody: err?.response?.data ?? null,
+        message: err?.message,
+      });
+      set({ error: err?.message || 'Failed to fetch book details' });
+      return null;
+    } finally {
+      set({ isLoadingBookDetails: false });
+    }
+  },
 
   addCustomBook: async (newBookData) => {
     set({ isLoading: true, error: null });

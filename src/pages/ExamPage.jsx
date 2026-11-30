@@ -1,15 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useBookStore } from '../store/useBookStore';
 import { useToastStore } from '../store/useToastStore';
 import { Button } from '../components/ui/Button';
 
 export default function ExamPage() {
-  const { books } = useBookStore();
+  const { books, fetchBooks, isLoading } = useBookStore();
   const { addToast } = useToastStore();
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  if (!books.length) return <div className="text-center py-20">Loading exam data...</div>;
+  useEffect(() => {
+    if (!books.length) {
+      fetchBooks();
+    }
+  }, [books.length, fetchBooks]);
+
+  if (isLoading && !books.length) return <div className="text-center py-20">Loading exam data...</div>;
+  if (!books.length) return <div className="text-center py-20">No exam data available.</div>;
 
   const questionBook = books[0]; 
   const options = books.map(b => b.author);

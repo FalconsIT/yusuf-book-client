@@ -95,7 +95,15 @@ Page.displayName = 'Page';
 export default function LibraryPage() {
   useDocumentTitle('My Library');
   
-  const { books, activeBookId, isLoading, fetchBooks, setActiveBook } = useBookStore();
+  const {
+    books,
+    activeBookId,
+    isLoading,
+    isLoadingBookDetails,
+    fetchBooks,
+    fetchBookById,
+    setActiveBook,
+  } = useBookStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -229,6 +237,13 @@ export default function LibraryPage() {
     filteredBooks.find((b) => b.id === activeBookId) ?? filteredBooks[0] ?? books[0], 
   [filteredBooks, activeBookId, books]);
 
+  const selectedBookHasPages = Array.isArray(selectedBook?.pages) && selectedBook.pages.length > 0;
+
+  useEffect(() => {
+    if (!selectedBook?.id || selectedBookHasPages) return;
+    fetchBookById(selectedBook.id);
+  }, [selectedBook?.id, selectedBookHasPages, fetchBookById]);
+
   if (isLoading) {
     return (
       <div className="w-full flex-1 flex flex-col items-center justify-center gap-4 text-brand-primary animate-in fade-in">
@@ -242,13 +257,15 @@ export default function LibraryPage() {
     return <div className="text-center py-20 text-gray-500">No books found in the library.</div>;
   }
 
+  const pages = selectedBookHasPages ? selectedBook.pages : [];
+
   const flipbookChildren = selectedBook ? [
-    ...selectedBook.pages.map((content, idx) => (
-      <Page key={`page-${idx}`} isCover={idx === 0 || idx === selectedBook.pages.length - 1}>
+    ...pages.map((content, idx) => (
+      <Page key={`page-${idx}`} isCover={idx === 0 || idx === pages.length - 1}>
         {content}
       </Page>
     )),
-    ...(selectedBook.pages.length % 2 !== 0 ? [<Page key="blank" />] : [])
+    ...(pages.length % 2 !== 0 ? [<Page key="blank" />] : [])
   ] : [];
 
   return (
@@ -394,6 +411,17 @@ export default function LibraryPage() {
               className="flex-1 relative w-full h-full min-h-0 flex items-center justify-center p-1 md:p-2 overflow-hidden"
               style={{ perspective: '2500px' }}
             >
+              {!selectedBookHasPages && isLoadingBookDetails ? (
+                <div className="flex flex-col items-center justify-center gap-3 text-brand-primary">
+                  <Spinner size="lg" />
+                  <p className="text-sm font-semibold">Loading book pages...</p>
+                </div>
+              ) : pages.length === 0 ? (
+                <div className="flex flex-col items-center justify-center gap-3 text-gray-500 text-center px-6">
+                  <p className="text-sm font-semibold">Book pages could not be loaded.</p>
+                  <p className="text-xs">Please reselect the book or refresh the page.</p>
+                </div>
+              ) : (
               <HTMLFlipBook 
                 key={`${selectedBook.id}-${isFullscreen}-${bookDimensions.isMobile}-${bookDimensions.width}-${bookDimensions.height}`} 
                 width={bookDimensions.width} 
@@ -419,6 +447,7 @@ export default function LibraryPage() {
               >
                 {flipbookChildren}
               </HTMLFlipBook>
+              )}
             </div>
           </section>
         ) : (
