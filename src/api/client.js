@@ -2,10 +2,16 @@ import axios from 'axios';
 import { useAuthStore } from '../store/useAuthStore';
 import { useToastStore } from '../store/useToastStore';
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.NEXT_PUBLIC_API_URL ||
+  'https://server.yusuf-bmc.com';
+
 // Create a dedicated Axios instance
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: API_BASE_URL,
   timeout: 120000,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },

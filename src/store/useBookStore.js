@@ -10,17 +10,28 @@ export const useBookStore = create((set, get) => ({
   fetchBooks: async () => {
     set({ isLoading: true, error: null });
     try {
-      const response = await apiClient.get('/books');
+      const response = await apiClient.get('/books', {
+        timeout: 15000,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        withCredentials: true,
+      });
       // Ensure response is an array
       const books = Array.isArray(response) ? response : response?.data || [];
       set({
         books,
         activeBookId: get().activeBookId || (books.length > 0 ? books[0].id : null),
-        isLoading: false,
       });
     } catch (err) {
-      console.error('Failed to fetch books from backend:', err);
-      set({ error: err.message, isLoading: false });
+      console.error('Failed to fetch books from backend.', {
+        status: err?.response?.status ?? null,
+        responseBody: err?.response?.data ?? null,
+        message: err?.message,
+      });
+      set({ error: err?.message || 'Failed to fetch books' });
+    } finally {
+      set({ isLoading: false });
     }
   },
 
