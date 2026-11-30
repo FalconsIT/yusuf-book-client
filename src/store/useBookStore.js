@@ -48,24 +48,39 @@ export const useBookStore = create((set, get) => ({
 
     set({ isLoadingBookDetails: true, error: null });
     try {
-      const response = await apiClient.get(`/books/${id}`, {
-        timeout: 45000,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        withCredentials: true,
-      });
+      const allPages = [];
+      const take = 2;
+      let skip = 0;
+      let hasMore = true;
+      let safetyCounter = 0;
+
+      while (hasMore && safetyCounter < 1000) {
+        // eslint-disable-next-line no-await-in-loop
+        const response = await apiClient.get(`/books/${id}/pages`, {
+          timeout: 30000,
+          params: { skip, take },
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          withCredentials: true,
+        });
+
+        const chunk = Array.isArray(response?.pages) ? response.pages : [];
+        allPages.push(...chunk);
+
+        set((state) => ({
+          books: state.books.map((book) => (book.id === id ? { ...book, pages: [...allPages] } : book)),
+        }));
+
+        hasMore = Boolean(response?.hasMore);
+        skip = Number.isFinite(response?.nextSkip) ? response.nextSkip : allPages.length;
+        safetyCounter += 1;
+      }
 
       const formattedBook = {
-        ...response,
-        pages: Array.isArray(response?.pages) && typeof response.pages[0] === 'object'
-          ? response.pages.map((p) => p.content)
-          : response?.pages || [],
+        ...(get().books.find((b) => b.id === id) || {}),
+        pages: allPages,
       };
-
-      set((state) => ({
-        books: state.books.map((book) => (book.id === id ? { ...book, ...formattedBook } : book)),
-      }));
 
       return formattedBook;
     } catch (err) {
