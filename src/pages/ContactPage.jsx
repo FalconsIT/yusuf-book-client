@@ -3,12 +3,16 @@ import { Input } from '../components/ui/Input';
 import { Textarea } from '../components/ui/Textarea';
 import { Button } from '../components/ui/Button';
 import { useToastStore } from '../store/useToastStore';
+import { useSiteContentStore } from '../store/useSiteContentStore';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { apiClient } from '../api/client';
 import { Check } from 'lucide-react';
 
 export default function ContactPage() {
+  useDocumentTitle('Contact');
   const formRef = useRef(null);
   const { addToast } = useToastStore();
+  const contactText = useSiteContentStore((state) => state.content.contact);
   const [isLoading, setIsLoading] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [successData, setSuccessData] = useState(null);
@@ -41,11 +45,11 @@ export default function ContactPage() {
   return (
     <div className="grid md:grid-cols-2 gap-16 animate-in fade-in duration-500">
       <div>
-        <span className="text-xs font-bold tracking-widest text-brand-accentDark mb-4 block">WE'RE ALL EARS</span>
-        <h1 className="text-5xl text-brand-primary mb-6">Let's talk<br /><em className="text-brand-accentDark">about books.</em></h1>
-        <p className="text-lg text-gray-600 mb-8">Have a thought, a question, or a book you think we should read? We'd love to hear from you.</p>
-        <a href="mailto:aliyhossain@gmail.com" className="font-semibold text-brand-primaryHover border-b-2 border-brand-accent pb-1 transition-colors hover:text-brand-primary">
-          aliyhossain@gmail.com ↗
+        <span className="text-xs font-bold tracking-widest text-brand-accentDark mb-4 block">{contactText.badge}</span>
+        <h1 className="text-5xl text-brand-primary mb-6">{contactText.headingLine1}<br /><em className="text-brand-accentDark">{contactText.headingHighlight}</em></h1>
+        <p className="text-lg text-gray-600 mb-8 whitespace-pre-line">{contactText.description}</p>
+        <a href={`mailto:${contactText.email}`} className="font-semibold text-brand-primaryHover border-b-2 border-brand-accent pb-1 transition-colors hover:text-brand-primary">
+          {contactText.email} ↗
         </a>
       </div>
       
@@ -54,7 +58,7 @@ export default function ContactPage() {
         <Input label="Email address" name="email" type="email" required placeholder="you@example.com" />
         <Textarea label="Your message" name="message" required rows="4" placeholder="Tell us what's on your mind..." />
         <Button type="submit" disabled={isLoading} className="self-start">
-          {isLoading ? 'Sending...' : 'Send a note ↗'}
+          {isLoading ? 'Sending...' : contactText.submitButtonText}
         </Button>
       </form>
 
@@ -76,8 +80,8 @@ function SuccessModal({ onClose, data }) {
         {/* Profile Picture */}
         <div className="mb-6">
           <img 
-            src="/favicon.svg" 
-            alt="Profile" 
+            src="/logo.jpeg" 
+            alt="Logo" 
             className="w-24 h-24 rounded-full border-4 border-brand-primary object-cover mx-auto"
           />
         </div>

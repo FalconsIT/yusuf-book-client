@@ -4,6 +4,7 @@ import { Menu, X, LogOut, User } from 'lucide-react';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { useAuthStore } from '../store/useAuthStore';
 import { useToastStore } from '../store/useToastStore';
+import { useSiteContentStore } from '../store/useSiteContentStore';
 
 export default function AppLayout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -11,6 +12,12 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const { isAuthenticated, user, logout } = useAuthStore();
   const { addToast } = useToastStore();
+  const { content, fetchSiteContent } = useSiteContentStore();
+  const siteText = content.site;
+
+  useEffect(() => {
+    fetchSiteContent();
+  }, [fetchSiteContent]);
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
@@ -28,7 +35,6 @@ export default function AppLayout() {
     { path: '/library', label: 'Library', requiresAuth: true },
     { path: '/exam', label: 'Exam', requiresAuth: true },
     { path: '/contact', label: 'Contact', always: true },
-    { path: '/admin', label: 'Admin', always: true },
   ].filter((item) => item.always || (item.requiresAuth && isAuthenticated));
 
   return (
@@ -38,8 +44,8 @@ export default function AppLayout() {
       <div className="z-[100] w-full shadow-sm shrink-0">
         <header className="h-16 md:h-20 px-4 md:px-8 flex items-center justify-between bg-[#fbfaf6] border-b border-brand-border relative z-50">
           <Link to="/" className="flex items-center gap-3 font-bold text-lg text-brand-dark">
-            <img src="/logo.jpeg" alt="yusuf Logo" className="w-8 h-8 object-cover rounded" />
-            yusuf
+            <img src="/logo.jpeg" alt={`${siteText.brandName} Logo`} className="w-8 h-8 object-cover rounded" />
+            {siteText.brandName}
           </Link>
 
           <div className="hidden md:flex items-center gap-8 h-full">
@@ -137,11 +143,11 @@ export default function AppLayout() {
       {/* FOOTER */}
       <footer className="px-4 md:px-8 py-3 md:py-4 flex flex-col md:flex-row items-center justify-between border-t border-brand-border text-xs text-gray-500 bg-[#fbfaf6] shrink-0">
         <div className="flex items-center gap-2 font-bold text-sm text-brand-primary">
-          <img src="/logo.jpeg" alt="yusuf Logo" className="w-5 h-5 object-cover rounded" />
-          yusuf
+          <img src="/logo.jpeg" alt={`${siteText.brandName} Logo`} className="w-5 h-5 object-cover rounded" />
+          {siteText.brandName}
         </div>
-        <span className="mt-2 md:mt-0">Make time for a good story.</span>
-        <span className="mt-1 md:mt-0">© {new Date().getFullYear()} yusuf</span>
+        <span className="mt-2 md:mt-0">{siteText.footerTagline}</span>
+        <span className="mt-1 md:mt-0">© {new Date().getFullYear()} {siteText.footerCopyright}</span>
       </footer>
     </div>
   );

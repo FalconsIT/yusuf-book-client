@@ -1,5 +1,6 @@
 import React, { useMemo, useEffect, useState, useRef, forwardRef } from 'react';
 import { useBookStore } from '../store/useBookStore';
+import { useSiteContentStore } from '../store/useSiteContentStore';
 import { useDebounce } from '../hooks/useDebounce';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { Search, Maximize, Minimize, BookOpen, Filter, Volume2, VolumeX } from 'lucide-react';
@@ -94,6 +95,7 @@ Page.displayName = 'Page';
 
 export default function LibraryPage() {
   useDocumentTitle('My Library');
+  const libraryText = useSiteContentStore((state) => state.content.library);
   
   const {
     books,
@@ -254,7 +256,7 @@ export default function LibraryPage() {
   }
 
   if (!books.length) {
-    return <div className="text-center py-20 text-gray-500">No books found in the library.</div>;
+    return <div className="text-center py-20 text-gray-500">{libraryText.emptyMessage}</div>;
   }
 
   const pages = selectedBookHasPages ? selectedBook.pages : [];
@@ -275,9 +277,9 @@ export default function LibraryPage() {
         <div className="mb-3 flex flex-col md:flex-row justify-between items-center gap-3 shrink-0">
           <div className="text-center md:text-left">
             <span className="text-[10px] font-bold tracking-widest text-brand-accentDark mb-0.5 flex items-center gap-1.5 justify-center md:justify-start">
-              <BookOpen size={13} /> YOUR READING SPACE
+              <BookOpen size={13} /> {libraryText.badge}
             </span>
-            <h1 className="text-xl md:text-2xl text-brand-primary font-serif">Digital Library</h1>
+            <h1 className="text-xl md:text-2xl text-brand-primary font-serif">{libraryText.heading}</h1>
           </div>
           
           <div className="flex items-center gap-2.5 w-full md:w-auto">
@@ -299,7 +301,7 @@ export default function LibraryPage() {
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
               <input 
                 type="text" 
-                placeholder="Search titles or authors..." 
+                placeholder={libraryText.searchPlaceholder} 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-3 py-1.5 bg-white border border-gray-200 rounded-full text-xs focus:outline-none focus:ring-2 focus:ring-brand-accent transition-all shadow-sm"

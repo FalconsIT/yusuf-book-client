@@ -1,7 +1,7 @@
 # Stage 1: Build the Vite React App
 FROM node:20-alpine AS builder
 
-ARG VITE_API_URL=https://apibook.falconsit.tech
+ARG VITE_API_URL=https://server.yusuf-bmc.com
 ENV VITE_API_URL=${VITE_API_URL}
 
 WORKDIR /app
